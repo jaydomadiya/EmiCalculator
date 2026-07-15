@@ -43,6 +43,7 @@ type TileItem = {
   labelKey: string;
   icon: string;
   color: string;
+  loanTypeKey?: string;
 };
 
 type Section = {
@@ -63,14 +64,14 @@ const SECTIONS: Section[] = [
   {
     titleKey: 'sections.emiCalculator',
     items: [
-      { labelKey: 'tiles.personalLoan', icon: 'account-cash-outline', color: PALETTE.emerald },
-      { labelKey: 'tiles.mortgageLoan', icon: 'home-city-outline', color: PALETTE.indigo },
-      { labelKey: 'tiles.carLoan', icon: 'car-side', color: PALETTE.coral },
-      { labelKey: 'tiles.businessLoan', icon: 'briefcase-variant-outline', color: PALETTE.plum },
-      { labelKey: 'tiles.goldLoan', icon: 'gold', color: PALETTE.gold },
-      { labelKey: 'tiles.studentLoan', icon: 'school-outline', color: PALETTE.sky },
-      { labelKey: 'tiles.cashLoan', icon: 'cash-fast', color: PALETTE.amber },
-      { labelKey: 'tiles.creditLoan', icon: 'credit-card-outline', color: PALETTE.rose },
+      { labelKey: 'tiles.personalLoan', icon: 'account-cash-outline', color: PALETTE.emerald, loanTypeKey: 'personalLoan' },
+      { labelKey: 'tiles.mortgageLoan', icon: 'home-city-outline', color: PALETTE.indigo, loanTypeKey: 'mortgageLoan' },
+      { labelKey: 'tiles.carLoan', icon: 'car-side', color: PALETTE.coral, loanTypeKey: 'carLoan' },
+      { labelKey: 'tiles.businessLoan', icon: 'briefcase-variant-outline', color: PALETTE.plum, loanTypeKey: 'businessLoan' },
+      { labelKey: 'tiles.goldLoan', icon: 'gold', color: PALETTE.gold, loanTypeKey: 'goldLoan' },
+      { labelKey: 'tiles.studentLoan', icon: 'school-outline', color: PALETTE.sky, loanTypeKey: 'studentLoan' },
+      { labelKey: 'tiles.cashLoan', icon: 'cash-fast', color: PALETTE.amber, loanTypeKey: 'cashLoan' },
+      { labelKey: 'tiles.creditLoan', icon: 'credit-card-outline', color: PALETTE.rose, loanTypeKey: 'creditLoan' },
     ],
   },
   {
@@ -107,9 +108,17 @@ const NAV_ITEMS = [
   { key: 'settings', labelKey: 'nav.settings', icon: 'cog-outline' },
 ];
 
-function Tile({ item, label }: { item: TileItem; label: string }) {
+function Tile({
+  item,
+  label,
+  onPress,
+}: {
+  item: TileItem;
+  label: string;
+  onPress?: () => void;
+}) {
   return (
-    <TouchableOpacity style={styles.tile} activeOpacity={0.7}>
+    <TouchableOpacity style={styles.tile} activeOpacity={0.7} onPress={onPress}>
       <View
         style={[
           styles.tileIconCircle,
@@ -125,13 +134,30 @@ function Tile({ item, label }: { item: TileItem; label: string }) {
   );
 }
 
-function GridSection({ section, t }: { section: Section; t: (key: string) => string }) {
+function GridSection({
+  section,
+  t,
+  onSelectLoanType,
+}: {
+  section: Section;
+  t: (key: string) => string;
+  onSelectLoanType?: (loanTypeKey: string) => void;
+}) {
   return (
     <View style={styles.section}>
       <Text style={styles.sectionTitle}>{t(section.titleKey)}</Text>
       <View style={styles.tileGrid}>
         {section.items.map(item => (
-          <Tile key={item.labelKey} item={item} label={t(item.labelKey)} />
+          <Tile
+            key={item.labelKey}
+            item={item}
+            label={t(item.labelKey)}
+            onPress={
+              item.loanTypeKey && onSelectLoanType
+                ? () => onSelectLoanType(item.loanTypeKey as string)
+                : undefined
+            }
+          />
         ))}
       </View>
     </View>
@@ -224,7 +250,11 @@ function NavButton({
   );
 }
 
-function HomeScreen() {
+type HomeScreenProps = {
+  onOpenLoanCalculator: (loanTypeKey: string) => void;
+};
+
+function HomeScreen({ onOpenLoanCalculator }: HomeScreenProps) {
   const insets = useSafeAreaInsets();
   const { t } = useTranslation();
 
@@ -263,7 +293,12 @@ function HomeScreen() {
         </View>
 
         {SECTIONS.map(section => (
-          <GridSection key={section.titleKey} section={section} t={t} />
+          <GridSection
+            key={section.titleKey}
+            section={section}
+            t={t}
+            onSelectLoanType={onOpenLoanCalculator}
+          />
         ))}
 
         <OtherCalculatorsCard t={t} />
